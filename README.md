@@ -13,6 +13,37 @@ A set of rust XMPP libraries with the goals of being type-safe and well-tested.
 - `sasl` handles the SASL protocol.
 - `xso` and `xso-proc` provide the procedural macros powering `xmpp-parsers`.
 
+### Example
+
+```rust
+#[tokio::main]
+async fn main() {
+    let mut agent = xmpp::ClientBuilder::new(
+        xmpp::agent::BareJid::new("alice@example.com").unwrap(),
+        "s3cr3t",
+    )
+    .build();
+    while let Some(events) = agent.wait_for_events().await {
+        for event in events {
+            match event {
+                xmpp::Event::Online => {
+                    agent
+                        .join_room(
+                            xmpp::agent::BareJid::new("hackers@example.com").unwrap(),
+                            Some("alice".into()),
+                            None,
+                            "en",
+                            "online",
+                        )
+                        .await;
+                }
+                _ => {}
+            }
+        }
+    }
+}
+```
+
 ## Community
 
 There is an XMPP MUC for the discussion of these libraries, feel free to join! :)
